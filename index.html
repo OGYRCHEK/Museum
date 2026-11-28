@@ -83,8 +83,8 @@ const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeomet
 const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),material(0xd5b39a,.65,0));head.position.y=1.95;player.add(head);
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),neonG);visor.position.set(0,1.98,.245);player.add(visor);
 for(const x of [-.17,.17]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.2),material(0x11161b,.7,.2));leg.position.set(x,.38,0);player.add(leg)}
-player.position.set(0,0,7);scene.add(player);
-let active=false,yaw=0,panelOpen=false;const keys={};camera.position.set(0,4.65,13);const prompt=document.querySelector('#prompt'),panel=document.querySelector('#panel');
+player.position.set(0,0,3.5);scene.add(player);
+let active=false,yaw=0,panelOpen=false;const keys={};camera.position.set(0,4.65,9.5);const prompt=document.querySelector('#prompt'),panel=document.querySelector('#panel');
 document.querySelector('#enter').addEventListener('click',()=>{document.querySelector('#start').style.display='none';active=true;try{renderer.domElement.requestPointerLock?.()}catch(e){};});
 document.querySelector('#close').onclick=()=>{panel.style.display='none';panelOpen=false};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){panel.style.display='none';panelOpen=false}if(e.key.toLowerCase()==='e')interact()});
