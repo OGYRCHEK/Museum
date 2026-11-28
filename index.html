@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OGYRCHEK MUSEUM BETA 1.0</title>
+<title>OGYRCHEK MUSEUM BETA 1.1.0</title>
 <style>
 *{box-sizing:border-box}html,body,#scene{margin:0;width:100%;height:100%;overflow:hidden;background:#07090b;color:white;font-family:Arial,sans-serif}
 #hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:800;letter-spacing:.15em;text-shadow:0 0 14px #39ff1488}.brand b{color:#39ff14}
@@ -19,7 +19,7 @@
 #interactTouch{position:absolute;right:24px;bottom:92px;width:68px;height:68px;border-radius:50%;background:#39ff14dd;border:2px solid #d5ffd0;font-size:19px;pointer-events:auto;touch-action:manipulation}
 @media (pointer:coarse){#touchControls{display:block}.help{display:none}#prompt{bottom:175px}#panel{bottom:170px}}
 </style></head><body><div id="scene"></div><div id="hud">
-<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · BETA 1.0</div>
+<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · BETA 1.1.0</div>
 <div class="help">W A S D — движение<br>Мышь — осмотр<br>E — изучить экспонат<br>ESC — закрыть карточку</div>
 <div id="touchControls"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookHint">Веди пальцем справа, чтобы осмотреться</div><button id="interactTouch">E</button></div>
 <div id="prompt">Нажми E, чтобы изучить экспонат</div>
@@ -115,111 +115,127 @@ function buildMiniature(g){
   for(let i=0;i<5;i++)part(g,new THREE.SphereGeometry(.055,7,6),material(0x9b9b91,.9,0),-.55+i*.23,.36,.68);
 }
 function buildPC(g){
-  // DeepCool CC560 V2: 210 mm wide, 416 mm high, 477 mm deep.
-  // Local axes: X = case width, Y = height, Z = front-to-back.
-  const shell=material(0x090d12,.28,.72),edge=material(0x252c33,.25,.72);
-  const steel=material(0x59636a,.38,.65),board=material(0x09110f,.82,.08);
-  const gpu=material(0x171c22,.3,.58),fan=material(0x11171d,.5,.38);
-  const glass=new THREE.MeshPhysicalMaterial({color:0x9eb4c2,metalness:.08,roughness:.08,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false});
-  const greenLED=new THREE.MeshStandardMaterial({color:0x39ff14,emissive:0x39ff14,emissiveIntensity:2.4,roughness:.28});
-  const purpleLED=new THREE.MeshStandardMaterial({color:0xb52cff,emissive:0x9b16ff,emissiveIntensity:2.2,roughness:.25});
-  // RGB illumination inside the case, inspired by the purple/green ogyrchekPC 1.0 reference.
-  const innerGreen=new THREE.PointLight(0x39ff14,1.8,2.5);innerGreen.position.set(.25,1.12,.05);g.add(innerGreen);
-  const innerPurple=new THREE.PointLight(0xb52cff,1.5,2.3);innerPurple.position.set(.42,1.35,-.62);g.add(innerPurple);
-  // Frame and panels. The left side is intentionally open behind the glass.
-  boxPart(g,1.02,.055,2.02,edge,0,1.84,0);
-  boxPart(g,1.02,.055,2.02,edge,0,.025,0);
-  boxPart(g,.055,1.82,2.02,shell,-.51,.93,0);
-  boxPart(g,1.02,1.82,.055,shell,0,.93,-1.0);
-  boxPart(g,1.02,1.82,.07,shell,0,.93,1.0);
-  // Front fascia with three 120 mm intake fans
-  for(let i=0;i<3;i++){
-    const y=.38+i*.53;
-    part(g,new THREE.TorusGeometry(.205,.023,8,40),greenLED,0,y,1.045);
-    part(g,new THREE.TorusGeometry(.183,.01,8,40),greenLED,0,y,1.05);
-    part(g,new THREE.CylinderGeometry(.15,.15,.018,32),fan,0,y,1.035,Math.PI/2,0,0);
-    part(g,new THREE.CylinderGeometry(.043,.043,.025,20),edge,0,y,1.06,Math.PI/2,0,0);
-    for(let b=0;b<7;b++){const a=b*Math.PI*2/7;part(g,new THREE.BoxGeometry(.025,.11,.012),steel,Math.cos(a)*.09,y+Math.sin(a)*.09,1.052,0,0,a)}
+  // Detailed display model inspired by the user's ogyrchekPC 1.0 reference.
+  // DeepCool CC560 V2 proportions: 210 W x 416 H x 477 D mm.
+  // Local axes: X = width (glass on +X), Y = height, Z = front (+Z) to rear (-Z).
+  const shell=material(0x080c11,.3,.68),edge=material(0x252d35,.28,.72);
+  const steel=material(0x64717a,.38,.68),darkSteel=material(0x111820,.46,.55);
+  const board=material(0x07130f,.82,.08),trace=material(0x285343,.72,.18);
+  const gpu=material(0x171c23,.32,.62),fanMat=material(0x0b1117,.48,.42);
+  const silver=material(0xaab4b9,.3,.7),white=material(0xdce5df,.32,.5);
+  const glass=new THREE.MeshPhysicalMaterial({color:0x9fb5c3,metalness:.08,roughness:.12,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false});
+  const greenLED=new THREE.MeshStandardMaterial({color:0x65ff25,emissive:0x36df08,emissiveIntensity:1.65,roughness:.3});
+  const purpleLED=new THREE.MeshStandardMaterial({color:0xc45bff,emissive:0x8b16d8,emissiveIntensity:1.45,roughness:.3});
+  const softGreen=new THREE.PointLight(0x39ff20,.85,2.2);softGreen.position.set(.38,1.05,.05);g.add(softGreen);
+  const softPurple=new THREE.PointLight(0xa62cff,.7,2.0);softPurple.position.set(.38,1.35,-.62);g.add(softPurple);
+  function panel(w,h,d,mat,x,y,z){return boxPart(g,w,h,d,mat,x,y,z)}
+  function fanAt(x,y,z,r,axis,glow){
+    const rot=axis==='x'?[0,0,Math.PI/2]:axis==='z'?[Math.PI/2,0,0]:[0,0,0];
+    part(g,new THREE.TorusGeometry(r,.018,8,40),glow,x,y,z,...rot);
+    part(g,new THREE.TorusGeometry(r*.88,.008,6,32),steel,x,y,z,...rot);
+    part(g,new THREE.CylinderGeometry(r*.82,r*.82,.025,32),fanMat,x,y,z,...rot);
+    part(g,new THREE.CylinderGeometry(r*.16,r*.16,.032,20),edge,x,y,z,...rot);
+    for(let k=0;k<7;k++){
+      const t=k*Math.PI*2/7;
+      const blade=part(g,new THREE.BoxGeometry(r*.22,r*.68,.012),material(0x26323a,.4,.55),x+Math.cos(t)*r*.39,y+Math.sin(t)*r*.39,z);
+      if(axis==='x'){blade.rotation.z=t+.28;blade.rotation.y=Math.PI/2}
+      else if(axis==='z'){blade.rotation.z=t+.28}
+      else blade.rotation.x=t+.28;
+    }
+    for(let k=0;k<4;k++){const t=k*Math.PI/2;part(g,new THREE.CylinderGeometry(.018,.018,.018,10),silver,x+Math.cos(t)*r*.94,y+Math.sin(t)*r*.94,z,...rot)}
   }
-  // Top ventilation and a vivid dual-colour RGB light bar
-  for(let i=0;i<9;i++)boxPart(g,.018,.012,.65,greenLED,-.39+i*.095,1.875,-.2);
-  boxPart(g,.035,.018,1.05,purpleLED,.49,1.78,-.02);
-  boxPart(g,.035,.018,1.05,greenLED,.49,1.75,-.02);
-  // Front I/O panel
-  part(g,new THREE.CylinderGeometry(.045,.045,.025,20),greenLED,-.34,1.88,.76,Math.PI/2,0,0);
-  for(let i=0;i<2;i++)boxPart(g,.065,.025,.018,steel,-.17+i*.12,1.88,.76);
-  part(g,new THREE.CylinderGeometry(.022,.022,.025,16),steel,.12,1.88,.76,Math.PI/2,0,0);
-  // Rear exhaust fan and motherboard I/O shield on the back panel
-  part(g,new THREE.TorusGeometry(.16,.018,8,32),greenLED,0,1.38,-1.04,0,0,0);
-  part(g,new THREE.CylinderGeometry(.12,.12,.025,24),fan,0,1.38,-1.04,Math.PI/2,0,0);
-  boxPart(g,.34,.48,.025,steel,-.28,1.12,-1.04);
-  for(let i=0;i<4;i++)boxPart(g,.08,.055,.012,material(0x18242c,.3,.5),-.38+(i%2)*.13,.94+Math.floor(i/2)*.12,-1.06);
-  // Motherboard tray on the glass-facing side, with visible PCB
-  boxPart(g,.035,1.24,1.48,board,.16,.98,-.02);
-  // Small motherboard traces and headers on the dark PCB
-  for(let i=0;i<6;i++)boxPart(g,.008,.012,.42,material(0x36564b,.7,.2),.185,.78+i*.055,-.04);
-  // VRM heatsinks and chipset
-  boxPart(g,.06,.22,.18,edge,.22,1.57,-.47);
-  boxPart(g,.06,.22,.18,edge,.22,1.57,.34);
-  boxPart(g,.06,.2,.22,edge,.22,.62,-.05);
-  // CPU socket and AMD Ryzen 5 5600 with Wraith Stealth stock cooler
-  boxPart(g,.075,.34,.34,edge,.25,1.35,-.08);
-  boxPart(g,.13,.26,.26,shell,.34,1.35,-.08);
-  part(g,new THREE.CylinderGeometry(.16,.16,.105,40),fan,.43,1.35,-.08,0,0,Math.PI/2);
-  for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(g,new THREE.BoxGeometry(.025,.09,.012),steel,.425,1.35+Math.sin(a)*.09,-.08+Math.cos(a)*.09,0,0,a)}
-  part(g,new THREE.TorusGeometry(.135,.014,8,32),purpleLED,.49,1.35,-.08,0,Math.PI/2,0);
-  part(g,new THREE.CylinderGeometry(.035,.035,.02,20),steel,.50,1.35,-.08,0,Math.PI/2,0);
-  // Two DDR4 memory modules with individual heatspreaders and contacts, parallel to the CPU socket
+  // Steel chassis, motherboard tray and clean outer edges.
+  panel(1.02,.055,2.04,edge,0,1.84,0);
+  panel(1.02,.055,2.04,edge,0,.025,0);
+  panel(.055,1.82,2.04,shell,-.51,.93,0);
+  panel(1.02,1.82,.065,shell,0,.93,-1.0);
+  panel(1.02,1.82,.075,shell,0,.93,1.0);
+  // Front mesh fascia with three 120 mm RGB intake fans.
+  panel(1.035,1.82,.035,darkSteel,0,.93,1.055);
+  for(let i=0;i<3;i++)fanAt(0,.39+i*.52,1.083,.205,'z',greenLED);
+  // Fine front mesh perforations around the fans and front I/O.
+  for(let row=0;row<13;row++)for(let col=0;col<5;col++){
+    const yy=.18+row*.12,xx=-.43+col*.215;
+    if(Math.abs(xx)>.24)part(g,new THREE.CircleGeometry(.009,6),steel,xx,yy,1.078);
+  }
+  panel(.36,.025,.16,edge,-.27,1.88,.79);
+  part(g,new THREE.CylinderGeometry(.035,.035,.025,16),greenLED,-.36,1.89,.79,Math.PI/2,0,0);
+  part(g,new THREE.CylinderGeometry(.022,.022,.025,16),silver,-.19,1.89,.79,Math.PI/2,0,0);
+  // Top ventilation grille and dual-colour RGB light rail.
+  panel(.72,.018,.68,darkSteel,0,1.875,-.22);
+  for(let i=0;i<13;i++)panel(.012,.012,.56,steel,-.32+i*.053,1.89,-.22);
+  panel(.035,.018,1.08,purpleLED,.43,1.79,-.02);
+  panel(.035,.018,1.08,greenLED,.43,1.755,-.02);
+  // Rear exhaust fan, expansion-slot area and I/O cut-out.
+  fanAt(0,1.39,-1.045,.16,'z',purpleLED);
+  panel(.32,.48,.03,steel,-.29,1.13,-1.045);
+  for(let i=0;i<6;i++)panel(.075,.045,.012,darkSteel,-.39+(i%2)*.12,.94+Math.floor(i/2)*.11,-1.067);
+  for(let i=0;i<7;i++)panel(.018,.025,.55,steel,-.455,.45+i*.045,-.72);
+  // Motherboard: PCB, mounting rails, traces and VRM heatsinks.
+  panel(.035,1.34,1.52,board,.13,1.0,-.03);
+  for(let i=0;i<9;i++)panel(.009,.012,.62,trace,.153,.53+i*.065,-.10);
+  for(let i=0;i<5;i++)panel(.012,.38,.014,trace,.155,.98,-.65+i*.26);
+  panel(.065,.25,.22,edge,.205,1.59,-.48);
+  panel(.065,.25,.22,edge,.205,1.59,.34);
+  for(let i=0;i<5;i++)panel(.012,.19,.025,steel,.242,1.59,-.55+i*.045);
+  // AMD Ryzen 5 5600 socket and Wraith Stealth cooler with visible radial fins.
+  panel(.075,.38,.38,edge,.22,1.34,-.12);
+  panel(.09,.29,.29,silver,.29,1.34,-.12);
+  part(g,new THREE.CylinderGeometry(.19,.19,.13,40),darkSteel,.39,1.34,-.12,0,0,Math.PI/2);
+  part(g,new THREE.TorusGeometry(.17,.014,8,40),purpleLED,.465,1.34,-.12,0,Math.PI/2,0);
+  part(g,new THREE.CylinderGeometry(.045,.045,.025,24),silver,.475,1.34,-.12,0,Math.PI/2,0);
+  for(let k=0;k<24;k++){
+    const t=k*Math.PI*2/24;
+    const fin=part(g,new THREE.BoxGeometry(.018,.018,.31),steel,.32,1.34+Math.sin(t)*.17,-.12+Math.cos(t)*.17);
+    fin.rotation.x=t;
+  }
+  // Two DDR4 DIMMs with green light bars and metallic heat spreaders.
   for(let i=0;i<2;i++){
-    const z=.28+i*.14;
-    boxPart(g,.07,.72,.085,edge,.34,1.25,z);
-    boxPart(g,.025,.66,.045,material(0x24352d,.35,.4),.40,1.25,z);
-    boxPart(g,.012,.55,.018,greenLED,.385,1.25,z);
-    for(let j=0;j<6;j++)boxPart(g,.012,.045,.022,steel,.42,.98+j*.09,z);
+    const z=.22+i*.16;
+    panel(.075,.72,.095,edge,.29,1.24,z);
+    panel(.035,.66,.06,darkSteel,.345,1.24,z);
+    panel(.018,.58,.022,greenLED,.37,1.24,z);
+    for(let j=0;j<8;j++)panel(.014,.035,.026,silver,.375,.96+j*.08,z);
+    panel(.012,.04,.10,silver,.385,.85,z);
   }
-  // Radeon RX 6600 dual-fan graphics card in the PCIe x16 slot, with shroud and fan hubs
-  boxPart(g,.20,.22,1.12,gpu,.34,.68,-.05);
-  boxPart(g,.025,.07,.88,material(0x252b31,.32,.6),.225,.78,-.05);
-  boxPart(g,.035,.18,1.08,edge,.24,.68,-.05);
-  for(let i=0;i<2;i++){
-    const z=-.38+i*.62;
-    part(g,new THREE.TorusGeometry(.105,.012,8,32),steel,.23,.68,z,0,Math.PI/2,0);
-    part(g,new THREE.CylinderGeometry(.082,.082,.018,24),fan,.22,.68,z,0,Math.PI/2,0);
-    part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);
-    for(let k=0;k<6;k++){const q=k*Math.PI/3;part(g,new THREE.BoxGeometry(.014,.055,.012),steel,.205,.68+Math.sin(q)*.055,z+Math.cos(q)*.055,0,0,q)}
+  // Radeon RX 6600 dual-fan graphics card with shroud, backplate and accent lighting.
+  panel(.22,.23,1.18,gpu,.31,.69,-.05);
+  panel(.025,.075,1.08,edge,.19,.80,-.05);
+  panel(.04,.19,1.12,darkSteel,.19,.68,-.05);
+  panel(.015,.018,1.04,purpleLED,.425,.80,-.05);
+  for(let i=0;i<2;i++)fanAt(.445,.69,-.39+i*.67,.115,'x',purpleLED);
+  // PCIe slot and metallic bracket.
+  panel(.035,.20,.20,steel,-.20,.68,-.78);
+  for(let i=0;i<3;i++)panel(.018,.024,.72,steel,.17,.47-i*.07,-.04);
+  // GPU power connector and individually sleeved green cables.
+  panel(.07,.12,.22,edge,.31,.85,.54);
+  function cable(points,color,r){
+    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,32,r,8,false),material(color,.34,.42)));
   }
-  // RGB accent along the graphics card, with the Radeon board kept dark and readable
-  boxPart(g,.018,.025,1.02,purpleLED,.455,.79,-.05);
-  boxPart(g,.018,.018,.82,greenLED,.455,.55,-.05);
-  // PCIe slots, chipset heatsink and GPU power lead with neatly routed sleeved cables
-  for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);
-  boxPart(g,.055,.16,.22,edge,.22,.88,.48);
-  for(let i=0;i<4;i++)boxPart(g,.012,.12,.018,steel,.185,.88,.405+i*.045);
-  // Rear I/O ports, audio stack and board power connector
-  for(let i=0;i<3;i++)boxPart(g,.045,.09,.09,steel,.18,1.62,.62+i*.11);
-  boxPart(g,.05,.26,.07,edge,.18,1.25,.73);
-  // Board mounting screws
-  for(const y of [.34,1.62])for(const z of [-.68,.62])part(g,new THREE.CylinderGeometry(.018,.018,.018,10),steel,.195,y,z,0,0,Math.PI/2);
-  function cable(points,color,r){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,8,false),material(color,.35,.35)))}
-  cable([[.38,.8,.42],[.44,.9,.58],[.47,.78,.75],[.45,.68,.82]],0x39ff14,.025);
-  cable([[.42,.78,.4],[.49,.88,.56],[.51,.75,.73],[.49,.65,.8]],0xaaff25,.016);
-  // PSU shroud at the bottom, plus PSU grille detail
-  boxPart(g,.96,.29,1.9,shell,0,.18,-.02);
-  boxPart(g,.04,.16,.52,edge,-.46,.2,-.55);
-  for(let i=0;i<7;i++)boxPart(g,.012,.012,.34,steel,-.435,.2,-.7+i*.045);
-  // Rear PSU power inlet and switch
-  boxPart(g,.16,.12,.025,edge,-.28,.22,-1.04);
-  boxPart(g,.06,.055,.018,shell,-.28,.22,-1.06);
-  // Tempered-glass side panel, set outside the components so the interior remains visible
-  boxPart(g,.018,1.62,1.78,glass,.535,.96,-.02);
-  for(const y of [.2,1.72])for(const z of [-.88,.84])part(g,new THREE.CylinderGeometry(.022,.022,.025,12),steel,.55,y,z,0,0,Math.PI/2);
-  // Subtle side rails and four feet
-  for(const z of [-.94,.94])boxPart(g,.045,1.76,.045,edge,.55,.93,z);
-  for(const x of [-.39,.39])for(const z of [-.78,.78])boxPart(g,.18,.09,.2,shell,x,-.045,z);
-  // Purple/green light wash under the motherboard and a glowing OGYRCHEK brand mark
-  boxPart(g,.72,.018,.025,purpleLED,.12,.39,-.12);
-  boxPart(g,.48,.018,.025,greenLED,.12,.37,.22);
-  boxPart(g,.42,.025,.018,greenLED,.04,.34,.955);
+  for(let i=0;i<3;i++)cable([[.35,.82,.48+i*.045],[.46,.91,.62+i*.045],[.48,.74,.78+i*.045],[.43,.59,.88+i*.045]],i===1?0xb6ff37:0x4ce51d,.018);
+  // M.2 NVMe SSD with label and small heatsink detail.
+  panel(.055,.10,.46,edge,.205,1.05,-.70);
+  panel(.018,.075,.35,material(0x16232a,.45,.5),.24,1.05,-.70);
+  panel(.012,.035,.13,greenLED,.253,1.05,-.70);
+  // PSU shroud, vent slots and understated OGYRCHEK branding.
+  panel(.96,.30,1.92,shell,0,.18,-.02);
+  panel(.72,.012,.72,darkSteel,0,.345,-.20);
+  for(let i=0;i<9;i++)panel(.012,.012,.56,steel,-.31+i*.078,.355,-.20);
+  panel(.52,.018,.025,greenLED,.02,.37,.48);
+  // PSU rear inlet and power switch.
+  panel(.18,.13,.025,edge,-.28,.21,-1.045);
+  panel(.065,.055,.018,shell,-.28,.21,-1.065);
+  // Tempered-glass side panel with four screws and slim rails.
+  panel(.018,1.64,1.82,glass,.535,.96,-.02);
+  for(const y of [.20,1.72])for(const z of [-.88,.84])part(g,new THREE.CylinderGeometry(.022,.022,.025,12),silver,.55,y,z,0,0,Math.PI/2);
+  for(const z of [-.96,.96])panel(.045,1.78,.045,edge,.55,.93,z);
+  // Four rubber feet and a small illuminated maker badge on the PSU shroud.
+  for(const x of [-.39,.39])for(const z of [-.78,.78])panel(.18,.09,.20,shell,x,-.045,z);
+  panel(.38,.045,.025,greenLED,.04,.31,.955);
+  // Subtle internal lighting accents, not overexposed.
+  panel(.018,.018,.72,greenLED,.46,.48,-.12);
+  panel(.018,.018,.54,purpleLED,.46,1.66,-.12);
 }
 function buildPhone(g){
   const body=material(0x242a31,.2,.72);
