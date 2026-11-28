@@ -12,9 +12,16 @@
 #start{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#152018ee,#050608f5 70%);pointer-events:auto}
 .card{width:min(440px,calc(100vw - 36px));padding:28px;text-align:center;border:1px solid #39ff1488;border-radius:20px;background:#080d0bee;box-shadow:0 0 50px #39ff1422}
 .card h1{font-size:clamp(24px,5vw,34px);letter-spacing:.08em}.card h1 span{color:#39ff14}.card p{color:#c4ccc4;line-height:1.5;font-size:14px}
+#touchControls{display:none;position:fixed;inset:0;pointer-events:none;z-index:20;touch-action:none}
+#stickBase{position:absolute;left:24px;bottom:28px;width:132px;height:132px;border:2px solid #39ff1499;border-radius:50%;background:#06100888;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#39ff14aa;border:2px solid #c5ffb8;box-shadow:0 0 18px #39ff1477}
+#lookHint{position:absolute;right:18px;bottom:30px;color:#fff;background:#05080988;border:1px solid #963cff99;border-radius:12px;padding:10px;font-size:11px}
+#interactTouch{position:absolute;right:24px;bottom:92px;width:68px;height:68px;border-radius:50%;background:#39ff14dd;border:2px solid #d5ffd0;font-size:19px;pointer-events:auto;touch-action:manipulation}
+@media (pointer:coarse){#touchControls{display:block}.help{display:none}#prompt{bottom:175px}#panel{bottom:170px}}
 </style></head><body><div id="scene"></div><div id="hud">
 <div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">3D PROTOTYPE · 0.1</div>
 <div class="help">W A S D — движение<br>Мышь — осмотр<br>E — изучить экспонат<br>ESC — закрыть карточку</div>
+<div id="touchControls"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookHint">Веди пальцем справа, чтобы осмотреться</div><button id="interactTouch">E</button></div>
 <div id="prompt">Нажми E, чтобы изучить экспонат</div>
 <div id="panel"><h2 id="pt"></h2><p id="pd"></p><button id="close">Закрыть</button></div>
 <div id="start"><div class="card"><h1>OGYRCHEK <span>MUSEUM</span></h1><p>Первый интерактивный прототип центрального холла.<br>Потолок 8 м · чёрный глянцевый мрамор · камера от третьего лица.</p><button id="enter">ВОЙТИ В МУЗЕЙ</button></div></div>
@@ -85,12 +92,27 @@ const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),neonG);visor.posit
 for(const x of [-.17,.17]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.2),material(0x11161b,.7,.2));leg.position.set(x,.38,0);player.add(leg)}
 player.position.set(0,0,3.5);scene.add(player);
 let active=false,yaw=0,panelOpen=false;const keys={};camera.position.set(0,4.65,9.5);const prompt=document.querySelector('#prompt'),panel=document.querySelector('#panel');
-document.querySelector('#enter').addEventListener('click',()=>{document.querySelector('#start').style.display='none';active=true;try{renderer.domElement.requestPointerLock?.()}catch(e){};});
+document.querySelector('#enter').addEventListener('click',()=>{document.querySelector('#start').style.display='none';active=true;if(matchMedia('(pointer:fine)').matches){try{renderer.domElement.requestPointerLock?.()}catch(e){}}});
 document.querySelector('#close').onclick=()=>{panel.style.display='none';panelOpen=false};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){panel.style.display='none';panelOpen=false}if(e.key.toLowerCase()==='e')interact()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-renderer.domElement.addEventListener('click',()=>{if(active&&!panelOpen)renderer.domElement.requestPointerLock?.()});
+renderer.domElement.addEventListener('click',e=>{if(active&&!panelOpen&&e.pointerType!=='touch'&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement)yaw-=e.movementX*.0025});
+renderer.domElement.style.touchAction='none';
+let lookPointer=null,lastLookX=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&active&&!panelOpen&&e.clientX>innerWidth*.42){lookPointer=e.pointerId;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.pointerId===lookPointer){yaw-=(e.clientX-lastLookX)*.008;lastLookX=e.clientX}});
+function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null}
+renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
+const stick=document.querySelector('#stickBase'),knob=document.querySelector('#stickKnob');
+let stickPointer=null,stickX=0,stickY=0;
+function resetStick(){stickPointer=null;stickX=0;stickY=0;keys.w=keys.a=keys.s=keys.d=false;knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});
+function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=42,len=Math.hypot(dx,dy),scale=len>max?max/len:1;stickX=dx*scale/max;stickY=dy*scale/max;knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';keys.w=stickY<-.22;keys.s=stickY>.22;keys.a=stickX<-.22;keys.d=stickX>.22}
+stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+document.querySelector('#interactTouch').addEventListener('pointerdown',e=>{e.preventDefault();if(active&&!panelOpen)interact();else if(panelOpen){panel.style.display='none';panelOpen=false}});
+
 function interact(){let found=null,distance=3.2;for(const e of exhibits){const d=Math.hypot(player.position.x-e.x,player.position.z-e.z);if(d<distance){distance=d;found=e}}if(found){document.querySelector('#pt').textContent=found.title;document.querySelector('#pd').textContent=found.desc;panel.style.display='block';panelOpen=true}}
 const clock=new THREE.Clock();let renderErrorShown=false;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
 if(active&&!panelOpen){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.w)move.add(f);if(keys.s)move.sub(f);if(keys.d)move.add(r);if(keys.a)move.sub(r);if(move.lengthSq()){move.normalize().multiplyScalar(5*dt);player.position.add(move);player.rotation.y=yaw;player.position.x=THREE.MathUtils.clamp(player.position.x,-13.2,13.2);player.position.z=THREE.MathUtils.clamp(player.position.z,-9.2,9.2)}}
