@@ -87,7 +87,9 @@ const artPlane=new THREE.Mesh(new THREE.PlaneGeometry(10.5,5.9),artMaterial);
 artPlane.position.set(-25.43,4,0);
 artPlane.rotation.y=Math.PI/2;
 scene.add(artPlane);
-const statueBase=block(2.0,.42,2.0,material(0x20262b,.2,.72),0,.21,0);\nblock(2.08,.07,2.08,material(0xffc52b,.2,.78),0,.455,0);\nconst cucumber=new THREE.Mesh(new THREE.CapsuleGeometry(.48,2.55,10,24),new THREE.MeshStandardMaterial({color:0x39c928,metalness:.12,roughness:.3,emissive:0x073000,emissiveIntensity:.35}));cucumber.position.set(0,2.05,0);cucumber.rotation.set(0,0,0);scene.add(cucumber);\nfor(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.78+i*.13,.022,8,80),i===1?neonG:neonP);ring.rotation.set(1.18+i*.16,0,.18+i*.12);ring.position.set(0,1.15+i*.78,0);scene.add(ring)}
+const statueBase=block(2.0,.42,2.0,material(0x20262b,.2,.72),0,.21,0);
+block(2.08,.07,2.08,material(0xffc52b,.2,.78),0,.455,0);
+const cucumber=new THREE.Mesh(new THREE.CapsuleGeometry(.48,2.55,10,24),new THREE.MeshStandardMaterial({color:0x39c928,metalness:.12,roughness:.3,emissive:0x073000,emissiveIntensity:.35}));cucumber.position.set(0,2.05,0);cucumber.rotation.set(0,0,0);scene.add(cucumber);\nfor(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.78+i*.13,.022,8,80),i===1?neonG:neonP);ring.rotation.set(1.18+i*.16,0,.18+i*.12);ring.position.set(0,1.15+i*.78,0);scene.add(ring)}
 const exhibits=[];
 const exhibitMats={
   dark:material(0x171c22,.28,.55),silver:material(0xb8c2c8,.24,.72),
