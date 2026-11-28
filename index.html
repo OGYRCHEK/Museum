@@ -30,7 +30,7 @@ if (!THREE) {
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090b);scene.fog=new THREE.Fog(0x07090b,25,65);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.querySelector('#scene').appendChild(renderer.domElement);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.NoToneMapping;document.querySelector('#scene').appendChild(renderer.domElement)}catch(err){document.querySelector('#start .card').innerHTML='<h1>OGYRCHEK <span>MUSEUM</span></h1><p style="color:#ff8a8a">Не удалось запустить WebGL: '+String(err.message||err)+'</p>';throw err}
 scene.add(new THREE.HemisphereLight(0x9db5bd,0x101014,1.4));
 const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(0,12,7);sun.castShadow=true;scene.add(sun);
 const green=new THREE.PointLight(0x39ff14,35,25);green.position.set(-8,4,0);scene.add(green);
@@ -67,7 +67,7 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),material(0xd5b39a,
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),neonG);visor.position.set(0,1.98,.245);player.add(visor);
 for(const x of [-.17,.17]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.2),material(0x11161b,.7,.2));leg.position.set(x,.38,0);player.add(leg)}
 player.position.set(0,0,7);scene.add(player);
-let active=false,yaw=0,panelOpen=false;const keys={};const prompt=document.querySelector('#prompt'),panel=document.querySelector('#panel');
+let active=false,yaw=0,panelOpen=false;const keys={};camera.position.set(0,4.65,13);const prompt=document.querySelector('#prompt'),panel=document.querySelector('#panel');
 document.querySelector('#enter').addEventListener('click',()=>{document.querySelector('#start').style.display='none';active=true;try{renderer.domElement.requestPointerLock?.()}catch(e){};});
 document.querySelector('#close').onclick=()=>{panel.style.display='none';panelOpen=false};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){panel.style.display='none';panelOpen=false}if(e.key.toLowerCase()==='e')interact()});
@@ -75,10 +75,10 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.addEventListener('click',()=>{if(active&&!panelOpen)renderer.domElement.requestPointerLock?.()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement)yaw-=e.movementX*.0025});
 function interact(){let found=null,distance=3.2;for(const e of exhibits){const d=Math.hypot(player.position.x-e.x,player.position.z-e.z);if(d<distance){distance=d;found=e}}if(found){document.querySelector('#pt').textContent=found.title;document.querySelector('#pd').textContent=found.desc;panel.style.display='block';panelOpen=true}}
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+const clock=new THREE.Clock();let renderErrorShown=false;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
 if(active&&!panelOpen){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.w)move.add(f);if(keys.s)move.sub(f);if(keys.d)move.add(r);if(keys.a)move.sub(r);if(move.lengthSq()){move.normalize().multiplyScalar(5*dt);player.position.add(move);player.rotation.y=yaw;player.position.x=THREE.MathUtils.clamp(player.position.x,-13.2,13.2);player.position.z=THREE.MathUtils.clamp(player.position.z,-9.2,9.2)}}
 const target=new THREE.Vector3(player.position.x,1.35,player.position.z);camera.position.lerp(target.clone().add(new THREE.Vector3(Math.sin(yaw)*6,3.3,Math.cos(yaw)*6)),.08);camera.lookAt(target);
 let near=false;for(const e of exhibits){if(Math.hypot(player.position.x-e.x,player.position.z-e.z)<3.2)near=true;e.obj.rotation.y+=dt*.35}
-prompt.style.display=near&&!panelOpen?'block':'none';cucumber.rotation.y+=dt*.18;renderer.render(scene,camera)}
+prompt.style.display=near&&!panelOpen?'block':'none';cucumber.rotation.y+=dt*.18;try{renderer.render(scene,camera)}catch(err){if(!renderErrorShown){renderErrorShown=true;const box=document.createElement('div');box.style.cssText='position:fixed;z-index:99;left:12px;right:12px;top:70px;padding:12px;background:#250b0b;color:#fff;border:1px solid #f66;border-radius:10px;font:14px Arial';box.textContent='Ошибка 3D-рендера: '+String(err.message||err);document.body.appendChild(box);console.error(err)}}}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
