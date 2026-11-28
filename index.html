@@ -121,7 +121,11 @@ function buildPC(g){
   const steel=material(0x59636a,.38,.65),board=material(0x09110f,.82,.08);
   const gpu=material(0x171c22,.3,.58),fan=material(0x11171d,.5,.38);
   const glass=new THREE.MeshPhysicalMaterial({color:0x9eb4c2,metalness:.08,roughness:.08,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false});
-  const greenLED=exhibitMats.glow,purpleLED=exhibitMats.purple;
+  const greenLED=new THREE.MeshStandardMaterial({color:0x39ff14,emissive:0x39ff14,emissiveIntensity:2.4,roughness:.28});
+  const purpleLED=new THREE.MeshStandardMaterial({color:0xb52cff,emissive:0x9b16ff,emissiveIntensity:2.2,roughness:.25});
+  // RGB illumination inside the case, inspired by the purple/green ogyrchekPC 1.0 reference.
+  const innerGreen=new THREE.PointLight(0x39ff14,1.8,2.5);innerGreen.position.set(.25,1.12,.05);g.add(innerGreen);
+  const innerPurple=new THREE.PointLight(0xb52cff,1.5,2.3);innerPurple.position.set(.42,1.35,-.62);g.add(innerPurple);
   // Frame and panels. The left side is intentionally open behind the glass.
   boxPart(g,1.02,.055,2.02,edge,0,1.84,0);
   boxPart(g,1.02,.055,2.02,edge,0,.025,0);
@@ -132,13 +136,16 @@ function buildPC(g){
   for(let i=0;i<3;i++){
     const y=.38+i*.53;
     part(g,new THREE.TorusGeometry(.205,.023,8,40),greenLED,0,y,1.045);
-    part(g,new THREE.TorusGeometry(.183,.01,8,40),purpleLED,0,y,1.05);
+    part(g,new THREE.TorusGeometry(.183,.01,8,40),greenLED,0,y,1.05);
     part(g,new THREE.CylinderGeometry(.15,.15,.018,32),fan,0,y,1.035,Math.PI/2,0,0);
     part(g,new THREE.CylinderGeometry(.043,.043,.025,20),edge,0,y,1.06,Math.PI/2,0,0);
     for(let b=0;b<7;b++){const a=b*Math.PI*2/7;part(g,new THREE.BoxGeometry(.025,.11,.012),steel,Math.cos(a)*.09,y+Math.sin(a)*.09,1.052,0,0,a)}
   }
-  // Top ventilation and front I/O panel
+  // Top ventilation and a vivid dual-colour RGB light bar
   for(let i=0;i<9;i++)boxPart(g,.018,.012,.65,greenLED,-.39+i*.095,1.875,-.2);
+  boxPart(g,.035,.018,1.05,purpleLED,.49,1.78,-.02);
+  boxPart(g,.035,.018,1.05,greenLED,.49,1.75,-.02);
+  // Front I/O panel
   part(g,new THREE.CylinderGeometry(.045,.045,.025,20),greenLED,-.34,1.88,.76,Math.PI/2,0,0);
   for(let i=0;i<2;i++)boxPart(g,.065,.025,.018,steel,-.17+i*.12,1.88,.76);
   part(g,new THREE.CylinderGeometry(.022,.022,.025,16),steel,.12,1.88,.76,Math.PI/2,0,0);
@@ -181,6 +188,9 @@ function buildPC(g){
     part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);
     for(let k=0;k<6;k++){const q=k*Math.PI/3;part(g,new THREE.BoxGeometry(.014,.055,.012),steel,.205,.68+Math.sin(q)*.055,z+Math.cos(q)*.055,0,0,q)}
   }
+  // RGB accent along the graphics card, with the Radeon board kept dark and readable
+  boxPart(g,.018,.025,1.02,purpleLED,.455,.79,-.05);
+  boxPart(g,.018,.018,.82,greenLED,.455,.55,-.05);
   // PCIe slots, chipset heatsink and GPU power lead with neatly routed sleeved cables
   for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);
   boxPart(g,.055,.16,.22,edge,.22,.88,.48);
@@ -206,7 +216,9 @@ function buildPC(g){
   // Subtle side rails and four feet
   for(const z of [-.94,.94])boxPart(g,.045,1.76,.045,edge,.55,.93,z);
   for(const x of [-.39,.39])for(const z of [-.78,.78])boxPart(g,.18,.09,.2,shell,x,-.045,z);
-  // Small OGYRCHEK brand mark on the PSU shroud
+  // Purple/green light wash under the motherboard and a glowing OGYRCHEK brand mark
+  boxPart(g,.72,.018,.025,purpleLED,.12,.39,-.12);
+  boxPart(g,.48,.018,.025,greenLED,.12,.37,.22);
   boxPart(g,.42,.025,.018,greenLED,.04,.34,.955);
 }
 function buildPhone(g){
