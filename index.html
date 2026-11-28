@@ -31,6 +31,23 @@ if (!THREE) {
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090b);scene.fog=new THREE.Fog(0x07090b,25,65);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.NoToneMapping;document.querySelector('#scene').appendChild(renderer.domElement)}catch(err){document.querySelector('#start .card').innerHTML='<h1>OGYRCHEK <span>MUSEUM</span></h1><p style="color:#ff8a8a">Не удалось запустить WebGL: '+String(err.message||err)+'</p>';throw err}
+const gl=renderer.getContext();
+const diagnostic=document.createElement('div');
+diagnostic.style.cssText='display:none;position:fixed;z-index:999;left:12px;right:12px;top:64px;padding:12px;background:#260b0b;color:#fff;border:1px solid #ff6464;border-radius:10px;font:14px Arial;line-height:1.45';
+document.body.appendChild(diagnostic);
+renderer.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();
+  diagnostic.style.display='block';
+  diagnostic.textContent='WEBGL CONTEXT LOST: графический контекст потерян. iPad/Safari остановил 3D-рендеринг.';
+  console.error('WebGL context lost');
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+  diagnostic.style.display='block';
+  diagnostic.style.background='#102510';
+  diagnostic.style.borderColor='#39ff14';
+  diagnostic.textContent='WEBGL CONTEXT RESTORED: графический контекст восстановлен. Перезагрузи страницу, если сцена не появилась.';
+  console.info('WebGL context restored');
+});
 scene.add(new THREE.HemisphereLight(0x9db5bd,0x101014,1.4));
 const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(0,12,7);sun.castShadow=true;scene.add(sun);
 const green=new THREE.PointLight(0x39ff14,35,25);green.position.set(-8,4,0);scene.add(green);
