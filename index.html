@@ -90,25 +90,115 @@ scene.add(artPlane);
 const cucumber=new THREE.Mesh(new THREE.CapsuleGeometry(.55,2.7,8,20),new THREE.MeshStandardMaterial({color:0x39ff14,metalness:.6,roughness:.18,emissive:0x073000,emissiveIntensity:.8}));cucumber.position.set(0,2.1,0);cucumber.rotation.z=.12;scene.add(cucumber);
 for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.35,.035,8,80),neonP);ring.rotation.x=Math.PI/2;ring.position.y=1.3+i*.85;scene.add(ring)}
 const exhibits=[];
-function exhibit(x,z,title,desc,type){block(2.3,1.15,2.3,material(0x20262b,.22,.6),x,.58,z);block(2.32,.055,2.32,neonG,x,1.17,z);
-let obj;if(type==='pc'){obj=block(.95,1.45,.65,material(0xdce2e5,.22,.45),x,2.05,z);block(.84,1.22,.025,material(0x111820,.12,.2),x,2.05,z+.34);block(.035,.8,.025,neonG,x+.32,2.05,z+.37)}
-else if(type==='phone'){obj=block(.58,1.15,.12,material(0x16191e,.18,.7),x,1.9,z);block(.48,.94,.025,neonP,x,1.9,z+.075)}
-else{obj=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,1),new THREE.MeshStandardMaterial({color:0x963cff,metalness:.6,roughness:.22,emissive:0x250044}));obj.position.set(x,1.95,z);scene.add(obj)}
-exhibits.push({x,z,title,desc,obj})}
-exhibit(-15,-8,'01 · ogyrchekPC','Главный проект: игровой компьютер OGYRCHEK. Комплектующие, сборка, тесты и история развития.','pc');
-exhibit(15,-8,'02 · OGYRCHEKPHONE','Собственная линейка устройств OGYRCHEKPHONE и концепты смартфонов.','phone');
-exhibit(-15,8,'03 · ogyrchekOS','Операционная система ogyrchekOS: интерфейс, рабочий стол и развитие программной платформы.','other');
-exhibit(15,8,'04 · МИНИАТЮРЫ И ЛАНДШАФТЫ','Творческая мастерская: диорамы, миниатюры, макеты и ландшафтные проекты.','other');
-exhibit(-6,-14,'05 · КАРТОННЫЙ ПК','Макет корпуса ПК из картона. От первых габаритов до внешнего вида будущей сборки.','pc');
-exhibit(6,-14,'06 · ogyrchekPC CONTROL PANEL','Панель управления компьютером: мониторинг, настройки, оформление и системные инструменты.','other');
-exhibit(-6,14,'07 · OGYRCHEK REPAIR','Мастерская диагностики и ремонта техники, инструменты и учебные проекты.','other');
-exhibit(6,14,'08 · OGYRCHEK ROOM','Дизайн пространства OGYRCHEK: игровая комната, освещение, мебель и оформление.','other');
-exhibit(-21,0,'09 · ManFace VPN','Проект VPN и Telegram-бота ManFace VPN. Концепция, интерфейс и развитие сервиса.','other');
-exhibit(21,0,'10 · РАЗРАБОТКА ИГР','Игровые проекты, эксперименты в Roblox Studio и собственные игровые механики.','other');
-exhibit(-21,-12,'11 · OGYRCHEK MUSEUM','Этот интерактивный 3D-музей объединяет историю, идеи и проекты всей вселенной OGYRCHEK.','other');
-exhibit(21,12,'АРХИВ · БАЗА ПЕРЕИМЕНОВАННЫХ БРЕНДОВ','Проект находится на паузе. Сохранён в архиве и может быть продолжен позднее.','other');
-exhibit(0,17,'АРХИВ · OGYRCHEK CITY','Закрытый проект. Его история остаётся частью архива OGYRCHEK.','other');
-exhibit(0,-1,'OGYRCHEK 2.0 · ПЕРЕЗАГРУЗКА','План развития и восстановления на 2026 год. Главный принцип: не количество выполненных задач, а удовольствие от процесса. Проекты должны приносить радость, а не становиться обязанностью.','other');
+const exhibitMats={
+  dark:material(0x171c22,.28,.55),silver:material(0xb8c2c8,.24,.72),
+  green:material(0x39a92a,.48,.12),wood:material(0x765033,.72,.08),
+  white:material(0xe9e8df,.68,.05),screen:new THREE.MeshBasicMaterial({color:0x102a36}),
+  glow:new THREE.MeshStandardMaterial({color:0x39ff14,emissive:0x167500,emissiveIntensity:1.3}),
+  purple:new THREE.MeshStandardMaterial({color:0x963cff,emissive:0x35005e,emissiveIntensity:.8})
+};
+function part(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m}
+function boxPart(g,w,h,d,mat,x,y,z){return part(g,new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
+function makeTree(g,x,z,s=1){part(g,new THREE.CylinderGeometry(.045*s,.07*s,.42*s,7),exhibitMats.wood,x,.42*s,z);part(g,new THREE.ConeGeometry(.27*s,.62*s,8),exhibitMats.green,x,.88*s,z);part(g,new THREE.ConeGeometry(.2*s,.48*s,8),exhibitMats.green,x,1.22*s,z)}
+function makeHouse(g,x,z,s=1){boxPart(g,.72*s,.5*s,.62*s,exhibitMats.white,x,.5*s,z);part(g,new THREE.ConeGeometry(.58*s,.42*s,4),exhibitMats.purple,x,.96*s,z,0,Math.PI/4,0);boxPart(g,.16*s,.3*s,.035*s,exhibitMats.wood,x,.35*s,z+.32*s);for(const wx of [-.2,.2])boxPart(g,.12*s,.13*s,.025*s,exhibitMats.screen,x+wx,.57*s,z+.326*s)}
+function buildMiniature(g){
+  boxPart(g,2.0,.18,1.65,exhibitMats.wood,0,.12,0);
+  const terrain=part(g,new THREE.BoxGeometry(1.88,.16,1.52),material(0x486b32,.95,.0),0,.25,0);
+  part(g,new THREE.ConeGeometry(.58,.48,9),material(0x597a3d,.95,0),-.55,.48,-.25);
+  part(g,new THREE.ConeGeometry(.42,.34,9),material(0x71864b,.95,0),.35,.42,-.45);
+  // winding path, stream and a tiny settlement
+  part(g,new THREE.BoxGeometry(.24,.025,1.22),material(0xb89b6b,.95,0),-.12,.35,.12,0,.18,0);
+  part(g,new THREE.BoxGeometry(.22,.025,.82),material(0x287fa0,.25,.2),.72,.35,-.12,0,-.5,0);
+  makeHouse(g,.28,.35,.62);makeTree(g,-.72,-.5,.72);makeTree(g,.76,.48,.62);makeTree(g,-.78,.52,.58);
+  for(let i=0;i<5;i++)part(g,new THREE.SphereGeometry(.055,7,6),material(0x9b9b91,.9,0),-.55+i*.23,.36,.68);
+}
+function buildPC(g){
+  boxPart(g,.95,1.35,.62,exhibitMats.dark,0,.85,0);
+  boxPart(g,.82,1.18,.035,material(0x25313a,.18,.45),0,.87,.33);
+  boxPart(g,.72,1.06,.018,material(0x101b20,.18,.25),0,.88,.355);
+  for(let i=0;i<3;i++)part(g,new THREE.TorusGeometry(.13-i*.018,.018,6,24),i===1?exhibitMats.purple:exhibitMats.glow,-.2,.55+i*.28,.39,Math.PI/2,0,0);
+  boxPart(g,.06,.8,.025,exhibitMats.glow,.34,.85,.38);
+  boxPart(g,.9,.055,.58,exhibitMats.silver,0,.16,0);
+}
+function buildPhone(g){
+  const body=material(0x242a31,.2,.72);
+  part(g,new THREE.BoxGeometry(.58,1.12,.12),body,0,.68,0);
+  part(g,new THREE.BoxGeometry(.51,.96,.018),material(0x10212b,.15,.35),0,.69,.069);
+  part(g,new THREE.BoxGeometry(.19,.012,.012),exhibitMats.silver,0,1.15,.083);
+  for(let i=0;i<3;i++)part(g,new THREE.CircleGeometry(.045,16),material(0x090d12,.2,.6),-.18+(i%2)*.12,1.12-Math.floor(i/2)*.12,.075);
+  part(g,new THREE.BoxGeometry(.5,.012,.012),exhibitMats.glow,0,.3,.083);
+}
+function buildMonitor(g){
+  boxPart(g,1.05,.72,.09,exhibitMats.dark,0,.85,0);
+  boxPart(g,.94,.6,.018,exhibitMats.screen,0,.87,.052);
+  boxPart(g,.05,.32,.07,exhibitMats.silver,0,.32,0);
+  boxPart(g,.48,.06,.28,exhibitMats.dark,0,.14,0);
+  for(let i=0;i<4;i++)boxPart(g,.1,.025,.02,i%2?exhibitMats.purple:exhibitMats.glow,-.3+i*.2,.9,.068);
+  boxPart(g,.72,.045,.24,exhibitMats.dark,0,.09,.38);
+}
+function buildRepair(g){
+  boxPart(g,1.35,.12,.72,exhibitMats.wood,0,.48,0);
+  for(let x of [-.48,.48])boxPart(g,.09,.48,.09,exhibitMats.dark,x,.22,0);
+  boxPart(g,.42,.7,.055,exhibitMats.dark,-.28,.88,-.08);
+  boxPart(g,.35,.61,.018,exhibitMats.screen,-.28,.89,-.045);
+  part(g,new THREE.CylinderGeometry(.025,.025,.72,8),exhibitMats.silver,.35,.82,.02,0,0,Math.PI/2);
+  part(g,new THREE.ConeGeometry(.06,.18,8),exhibitMats.wood,.72,.82,.02,0,0,-Math.PI/2);
+  for(let i=0;i<3;i++)boxPart(g,.08,.025,.22,exhibitMats.silver,-.48+i*.22,.57,.26);
+}
+function buildRoom(g){
+  boxPart(g,1.0,.35,.48,material(0x34424a,.85,.05),0,.42,0);
+  boxPart(g,1.0,.12,.48,material(0x59656b,.8,.05),0,.65,-.04);
+  for(let x of [-.43,.43])boxPart(g,.12,.42,.48,material(0x34424a,.85,.05),x,.53,0);
+  boxPart(g,.08,.85,.08,exhibitMats.silver,.55,.52,-.25);
+  part(g,new THREE.SphereGeometry(.22,12,10),exhibitMats.glow,.55,1.05,-.25);
+  boxPart(g,.5,.035,.32,exhibitMats.wood,-.35,.25,.5);
+  makeTree(g,-.62,-.5,.62);
+}
+function buildServer(g){
+  boxPart(g,.9,1.45,.55,exhibitMats.dark,0,.78,0);
+  for(let i=0;i<4;i++){boxPart(g,.72,.25,.025,material(0x303b43,.3,.6),0,.28+i*.32,.29);for(let j=0;j<3;j++)part(g,new THREE.CircleGeometry(.025,10),j===0?exhibitMats.glow:exhibitMats.purple,-.27+j*.12,.28+i*.32,.31)}
+  boxPart(g,.08,1.25,.06,exhibitMats.silver,.42,.78,.3);
+}
+function buildController(g){
+  const shell=part(g,new THREE.SphereGeometry(.55,16,12),material(0x252a32,.3,.5),0,.5,0);shell.scale.set(1.35,.45,.72);
+  part(g,new THREE.BoxGeometry(.14,.045,.14),exhibitMats.dark,-.35,.72,.18);
+  for(let i=0;i<4;i++)part(g,new THREE.SphereGeometry(.055,10,8),i%2?exhibitMats.purple:exhibitMats.glow,.35+(i%2)*.13,.68,.12+Math.floor(i/2)*.13);
+  for(let x of [-.52,.52]){const grip=part(g,new THREE.CylinderGeometry(.13,.19,.55,10),material(0x252a32,.3,.5),x,.25,.05,0,0,x*.25)}
+}
+function buildMuseum(g){
+  boxPart(g,1.35,.82,.9,exhibitMats.dark,0,.55,0);
+  boxPart(g,1.45,.09,1.0,exhibitMats.silver,0,1.0,0);
+  for(let x of [-.48,-.16,.16,.48])part(g,new THREE.CylinderGeometry(.055,.07,.72,10),exhibitMats.silver,x,.55,.32);
+  part(g,new THREE.ConeGeometry(.82,.36,4),exhibitMats.purple,0,1.18,0,0,Math.PI/4,0);
+  boxPart(g,.55,.025,.035,exhibitMats.glow,0,.65,.47);
+}
+function buildArchive(g){
+  boxPart(g,1.0,1.1,.42,exhibitMats.wood,0,.65,0);
+  for(let y of [.35,.68,.99])boxPart(g,.9,.035,.46,exhibitMats.silver,0,y,0);
+  for(let i=0;i<5;i++)boxPart(g,.12,.24+(i%2)*.08,.28,i%2?exhibitMats.purple:exhibitMats.green,-.34+i*.17,.49,0);
+}
+function buildTimeline(g){
+  boxPart(g,1.55,.12,.5,exhibitMats.dark,0,.16,0);
+  boxPart(g,1.3,.025,.025,exhibitMats.glow,0,.45,0);
+  for(let i=0;i<5;i++){part(g,new THREE.CylinderGeometry(.055,.055,.22,12),i%2?exhibitMats.purple:exhibitMats.glow,-.55+i*.275,.55,0);boxPart(g,.12,.12,.12,exhibitMats.silver,-.55+i*.275,.73,0)}
+}
+function exhibit(x,z,title,desc,type){
+  const pedestal=block(2.3,1.15,2.3,material(0x20262b,.22,.6),x,.58,z);
+  block(2.32,.055,2.32,neonG,x,1.17,z);
+  const model=new THREE.Group();model.position.set(x,1.22,z);scene.add(model);
+  if(type==='pc'||title.includes('ogyrchekPC'))buildPC(model);
+  else if(type==='phone'||title.includes('PHONE'))buildPhone(model);
+  else if(title.includes('МИНИАТЮРЫ'))buildMiniature(model);
+  else if(title.includes('REPAIR'))buildRepair(model);
+  else if(title.includes('ROOM'))buildRoom(model);
+  else if(title.includes('VPN'))buildServer(model);
+  else if(title.includes('ИГР'))buildController(model);
+  else if(title.includes('MUSEUM'))buildMuseum(model);
+  else if(title.includes('АРХИВ')||title.includes('БРЕНДОВ'))buildArchive(model);
+  else if(title.includes('ПЕРЕЗАГРУЗКА'))buildTimeline(model);
+  else buildMonitor(model);
+  exhibits.push({x,z,title,desc,obj:model,pedestal});
+}
 // OGYRCHEK: зелёное огуречное тело, корона, пиксельные очки и пушистая королевская накидка
 const player=new THREE.Group();
 const cucumberSkin=new THREE.MeshStandardMaterial({color:0x35c928,roughness:.42,metalness:.05});
