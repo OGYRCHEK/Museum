@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OGYRCHEK MUSEUM · v12</title>
+<title>OGYRCHEK MUSEUM · v13</title>
 <style>
 *{box-sizing:border-box}html,body,#scene{margin:0;width:100%;height:100%;overflow:hidden;background:#07090b;color:white;font-family:Arial,sans-serif}
 #hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:800;letter-spacing:.15em;text-shadow:0 0 14px #39ff1488}.brand b{color:#39ff14}
@@ -19,7 +19,7 @@
 #interactTouch{position:absolute;right:24px;bottom:92px;width:68px;height:68px;border-radius:50%;background:#39ff14dd;border:2px solid #d5ffd0;font-size:19px;pointer-events:auto;touch-action:manipulation}
 @media (pointer:coarse){#touchControls{display:block}.help{display:none}#prompt{bottom:175px}#panel{bottom:170px}}
 </style></head><body><div id="scene"></div><div id="hud">
-<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · v12</div>
+<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · v13</div>
 <div class="help">W A S D — движение<br>Мышь — осмотр<br>E — изучить экспонат<br>ESC — закрыть карточку</div>
 <div id="touchControls"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookHint">Веди пальцем справа, чтобы осмотреться</div><button id="interactTouch">E</button></div>
 <div id="prompt">Нажми E, чтобы изучить экспонат</div>
@@ -118,7 +118,7 @@ function buildPC(g){
   // DeepCool CC560 V2: 210 mm wide, 416 mm high, 477 mm deep.
   // Local axes: X = case width, Y = height, Z = front-to-back.
   const shell=material(0x090d12,.28,.72),edge=material(0x252c33,.25,.72);
-  const steel=material(0x59636a,.38,.65),board=material(0x101a19,.62,.3);
+  const steel=material(0x59636a,.38,.65),board=material(0x09110f,.82,.08);
   const gpu=material(0x171c22,.3,.58),fan=material(0x11171d,.5,.38);
   const glass=new THREE.MeshPhysicalMaterial({color:0x9eb4c2,metalness:.08,roughness:.08,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false});
   const greenLED=exhibitMats.glow,purpleLED=exhibitMats.purple;
@@ -148,7 +148,7 @@ function buildPC(g){
   boxPart(g,.34,.48,.025,steel,-.28,1.12,-1.04);
   for(let i=0;i<4;i++)boxPart(g,.08,.055,.012,material(0x18242c,.3,.5),-.38+(i%2)*.13,.94+Math.floor(i/2)*.12,-1.06);
   // Motherboard tray on the glass-facing side, with visible PCB
-  boxPart(g,.035,1.28,1.58,board,.16,.98,-.02);
+  boxPart(g,.035,1.24,1.48,board,.16,.98,-.02);
   // Small motherboard traces and headers on the dark PCB
   for(let i=0;i<6;i++)boxPart(g,.008,.012,.42,material(0x36564b,.7,.2),.185,.78+i*.055,-.04);
   // VRM heatsinks and chipset
@@ -156,29 +156,29 @@ function buildPC(g){
   boxPart(g,.06,.22,.18,edge,.22,1.57,.34);
   boxPart(g,.06,.2,.22,edge,.22,.62,-.05);
   // CPU socket and AMD Ryzen 5 5600 with Wraith Stealth stock cooler
-  boxPart(g,.075,.34,.34,steel,.25,1.35,-.08);
+  boxPart(g,.075,.34,.34,edge,.25,1.35,-.08);
   boxPart(g,.13,.26,.26,shell,.34,1.35,-.08);
-  part(g,new THREE.CylinderGeometry(.16,.16,.11,32),fan,.43,1.35,-.08,0,0,Math.PI/2);
+  part(g,new THREE.CylinderGeometry(.16,.16,.105,40),fan,.43,1.35,-.08,0,0,Math.PI/2);\n  for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(g,new THREE.BoxGeometry(.025,.09,.012),steel,.425,1.35+Math.sin(a)*.09,-.08+Math.cos(a)*.09,0,0,a)}
   part(g,new THREE.TorusGeometry(.135,.014,8,32),purpleLED,.49,1.35,-.08,0,Math.PI/2,0);
   part(g,new THREE.CylinderGeometry(.035,.035,.02,20),steel,.50,1.35,-.08,0,Math.PI/2,0);
-  // Two DDR4 memory modules, parallel to the CPU socket
+  // Two DDR4 memory modules with individual heatspreaders and contacts, parallel to the CPU socket
   for(let i=0;i<2;i++){
     const z=.28+i*.14;
     boxPart(g,.07,.72,.085,edge,.34,1.25,z);
-    boxPart(g,.025,.66,.045,greenLED,.40,1.25,z);
+    boxPart(g,.025,.66,.045,material(0x24352d,.35,.4),.40,1.25,z);\n    boxPart(g,.012,.55,.018,greenLED,.385,1.25,z);
     for(let j=0;j<6;j++)boxPart(g,.012,.045,.022,steel,.42,.98+j*.09,z);
   }
-  // Radeon RX 6600 dual-fan graphics card in the PCIe x16 slot
-  boxPart(g,.20,.22,1.12,gpu,.34,.68,-.05);
+  // Radeon RX 6600 dual-fan graphics card in the PCIe x16 slot, with shroud and fan hubs
+  boxPart(g,.20,.22,1.12,gpu,.34,.68,-.05);\n  boxPart(g,.025,.07,.88,material(0x252b31,.32,.6),.225,.78,-.05);
   boxPart(g,.035,.18,1.08,edge,.24,.68,-.05);
   for(let i=0;i<2;i++){
     const z=-.38+i*.62;
     part(g,new THREE.TorusGeometry(.105,.012,8,32),steel,.23,.68,z,0,Math.PI/2,0);
     part(g,new THREE.CylinderGeometry(.082,.082,.018,24),fan,.22,.68,z,0,Math.PI/2,0);
-    part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);
+    part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);\n    for(let k=0;k<6;k++){const q=k*Math.PI/3;part(g,new THREE.BoxGeometry(.014,.055,.012),steel,.205,.68+Math.sin(q)*.055,z+Math.cos(q)*.055,0,0,q)}
   }
-  // PCIe slots and GPU power lead with neatly routed sleeved cables
-  for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);
+  // PCIe slots, chipset heatsink and GPU power lead with neatly routed sleeved cables
+  for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);\n  boxPart(g,.055,.16,.22,edge,.22,.88,.48);\n  for(let i=0;i<4;i++)boxPart(g,.012,.12,.018,steel,.185,.88,.405+i*.045);\n  // Rear I/O ports, audio stack and board power connector\n  for(let i=0;i<3;i++)boxPart(g,.045,.09,.09,steel,.18,1.62,.62+i*.11);\n  boxPart(g,.05,.26,.07,edge,.18,1.25,.73);\n  // Board mounting screws\n  for(const y of [.34,1.62])for(const z of [-.68,.62])part(g,new THREE.CylinderGeometry(.018,.018,.018,10),steel,.195,y,z,0,0,Math.PI/2);
   function cable(points,color,r){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,8,false),material(color,.35,.35)))}
   cable([[.38,.8,.42],[.44,.9,.58],[.47,.78,.75],[.45,.68,.82]],0x39ff14,.025);
   cable([[.42,.78,.4],[.49,.88,.56],[.51,.75,.73],[.49,.65,.8]],0xaaff25,.016);
