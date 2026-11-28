@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OGYRCHEK MUSEUM · v9</title>
+<title>OGYRCHEK MUSEUM · v10</title>
 <style>
 *{box-sizing:border-box}html,body,#scene{margin:0;width:100%;height:100%;overflow:hidden;background:#07090b;color:white;font-family:Arial,sans-serif}
 #hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:800;letter-spacing:.15em;text-shadow:0 0 14px #39ff1488}.brand b{color:#39ff14}
@@ -19,7 +19,7 @@
 #interactTouch{position:absolute;right:24px;bottom:92px;width:68px;height:68px;border-radius:50%;background:#39ff14dd;border:2px solid #d5ffd0;font-size:19px;pointer-events:auto;touch-action:manipulation}
 @media (pointer:coarse){#touchControls{display:block}.help{display:none}#prompt{bottom:175px}#panel{bottom:170px}}
 </style></head><body><div id="scene"></div><div id="hud">
-<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · v9</div>
+<div class="brand">OGYRCHEK <b>MUSEUM</b></div><div class="tag">OGYRCHEK MUSEUM · v10</div>
 <div class="help">W A S D — движение<br>Мышь — осмотр<br>E — изучить экспонат<br>ESC — закрыть карточку</div>
 <div id="touchControls"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookHint">Веди пальцем справа, чтобы осмотреться</div><button id="interactTouch">E</button></div>
 <div id="prompt">Нажми E, чтобы изучить экспонат</div>
@@ -87,8 +87,7 @@ const artPlane=new THREE.Mesh(new THREE.PlaneGeometry(10.5,5.9),artMaterial);
 artPlane.position.set(-25.43,4,0);
 artPlane.rotation.y=Math.PI/2;
 scene.add(artPlane);
-const cucumber=new THREE.Mesh(new THREE.CapsuleGeometry(.55,2.7,8,20),new THREE.MeshStandardMaterial({color:0x39ff14,metalness:.6,roughness:.18,emissive:0x073000,emissiveIntensity:.8}));cucumber.position.set(0,2.1,0);cucumber.rotation.z=.12;scene.add(cucumber);
-for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.35,.035,8,80),neonP);ring.rotation.x=Math.PI/2;ring.position.y=1.3+i*.85;scene.add(ring)}
+const statueBase=block(2.0,.42,2.0,material(0x20262b,.2,.72),0,.21,0);\nblock(2.08,.07,2.08,goldMat,0,.455,0);\nconst cucumber=new THREE.Mesh(new THREE.CapsuleGeometry(.48,2.55,10,24),new THREE.MeshStandardMaterial({color:0x39c928,metalness:.12,roughness:.3,emissive:0x073000,emissiveIntensity:.35}));cucumber.position.set(0,2.05,0);cucumber.rotation.set(0,0,0);scene.add(cucumber);\nfor(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.78+i*.13,.022,8,80),i===1?neonG:neonP);ring.rotation.set(1.18+i*.16,0,.18+i*.12);ring.position.set(0,1.15+i*.78,0);scene.add(ring)}
 const exhibits=[];
 const exhibitMats={
   dark:material(0x171c22,.28,.55),silver:material(0xb8c2c8,.24,.72),
