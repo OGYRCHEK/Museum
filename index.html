@@ -158,27 +158,38 @@ function buildPC(g){
   // CPU socket and AMD Ryzen 5 5600 with Wraith Stealth stock cooler
   boxPart(g,.075,.34,.34,edge,.25,1.35,-.08);
   boxPart(g,.13,.26,.26,shell,.34,1.35,-.08);
-  part(g,new THREE.CylinderGeometry(.16,.16,.105,40),fan,.43,1.35,-.08,0,0,Math.PI/2);\n  for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(g,new THREE.BoxGeometry(.025,.09,.012),steel,.425,1.35+Math.sin(a)*.09,-.08+Math.cos(a)*.09,0,0,a)}
+  part(g,new THREE.CylinderGeometry(.16,.16,.105,40),fan,.43,1.35,-.08,0,0,Math.PI/2);
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(g,new THREE.BoxGeometry(.025,.09,.012),steel,.425,1.35+Math.sin(a)*.09,-.08+Math.cos(a)*.09,0,0,a)}
   part(g,new THREE.TorusGeometry(.135,.014,8,32),purpleLED,.49,1.35,-.08,0,Math.PI/2,0);
   part(g,new THREE.CylinderGeometry(.035,.035,.02,20),steel,.50,1.35,-.08,0,Math.PI/2,0);
   // Two DDR4 memory modules with individual heatspreaders and contacts, parallel to the CPU socket
   for(let i=0;i<2;i++){
     const z=.28+i*.14;
     boxPart(g,.07,.72,.085,edge,.34,1.25,z);
-    boxPart(g,.025,.66,.045,material(0x24352d,.35,.4),.40,1.25,z);\n    boxPart(g,.012,.55,.018,greenLED,.385,1.25,z);
+    boxPart(g,.025,.66,.045,material(0x24352d,.35,.4),.40,1.25,z);
+    boxPart(g,.012,.55,.018,greenLED,.385,1.25,z);
     for(let j=0;j<6;j++)boxPart(g,.012,.045,.022,steel,.42,.98+j*.09,z);
   }
   // Radeon RX 6600 dual-fan graphics card in the PCIe x16 slot, with shroud and fan hubs
-  boxPart(g,.20,.22,1.12,gpu,.34,.68,-.05);\n  boxPart(g,.025,.07,.88,material(0x252b31,.32,.6),.225,.78,-.05);
+  boxPart(g,.20,.22,1.12,gpu,.34,.68,-.05);
+  boxPart(g,.025,.07,.88,material(0x252b31,.32,.6),.225,.78,-.05);
   boxPart(g,.035,.18,1.08,edge,.24,.68,-.05);
   for(let i=0;i<2;i++){
     const z=-.38+i*.62;
     part(g,new THREE.TorusGeometry(.105,.012,8,32),steel,.23,.68,z,0,Math.PI/2,0);
     part(g,new THREE.CylinderGeometry(.082,.082,.018,24),fan,.22,.68,z,0,Math.PI/2,0);
-    part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);\n    for(let k=0;k<6;k++){const q=k*Math.PI/3;part(g,new THREE.BoxGeometry(.014,.055,.012),steel,.205,.68+Math.sin(q)*.055,z+Math.cos(q)*.055,0,0,q)}
+    part(g,new THREE.CylinderGeometry(.026,.026,.02,16),purpleLED,.205,.68,z,0,Math.PI/2,0);
+    for(let k=0;k<6;k++){const q=k*Math.PI/3;part(g,new THREE.BoxGeometry(.014,.055,.012),steel,.205,.68+Math.sin(q)*.055,z+Math.cos(q)*.055,0,0,q)}
   }
   // PCIe slots, chipset heatsink and GPU power lead with neatly routed sleeved cables
-  for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);\n  boxPart(g,.055,.16,.22,edge,.22,.88,.48);\n  for(let i=0;i<4;i++)boxPart(g,.012,.12,.018,steel,.185,.88,.405+i*.045);\n  // Rear I/O ports, audio stack and board power connector\n  for(let i=0;i<3;i++)boxPart(g,.045,.09,.09,steel,.18,1.62,.62+i*.11);\n  boxPart(g,.05,.26,.07,edge,.18,1.25,.73);\n  // Board mounting screws\n  for(const y of [.34,1.62])for(const z of [-.68,.62])part(g,new THREE.CylinderGeometry(.018,.018,.018,10),steel,.195,y,z,0,0,Math.PI/2);
+  for(let i=0;i<3;i++)boxPart(g,.02,.025,.68,steel,.27,.48-i*.07,-.04);
+  boxPart(g,.055,.16,.22,edge,.22,.88,.48);
+  for(let i=0;i<4;i++)boxPart(g,.012,.12,.018,steel,.185,.88,.405+i*.045);
+  // Rear I/O ports, audio stack and board power connector
+  for(let i=0;i<3;i++)boxPart(g,.045,.09,.09,steel,.18,1.62,.62+i*.11);
+  boxPart(g,.05,.26,.07,edge,.18,1.25,.73);
+  // Board mounting screws
+  for(const y of [.34,1.62])for(const z of [-.68,.62])part(g,new THREE.CylinderGeometry(.018,.018,.018,10),steel,.195,y,z,0,0,Math.PI/2);
   function cable(points,color,r){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,8,false),material(color,.35,.35)))}
   cable([[.38,.8,.42],[.44,.9,.58],[.47,.78,.75],[.45,.68,.82]],0x39ff14,.025);
   cable([[.42,.78,.4],[.49,.88,.56],[.51,.75,.73],[.49,.65,.8]],0xaaff25,.016);
